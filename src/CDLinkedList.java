@@ -18,27 +18,28 @@ Behavior:
  */
 public class CDLinkedList<E> {
     private Node<E> head;
+    private Node<E> tail;
     private int size;
 
     public CDLinkedList() {
         this.head = null;
+        this.tail = null;
         this.size = 0;
     }
-
 
     public void addFirst(E data) {
         Node<E> newNode = new Node<>(data);
         if (isEmpty()) {
-            newNode.setNext(newNode); // points to self because only self
+            newNode.setNext(newNode);
             newNode.setPrev(newNode);
             head = newNode;
+            tail = newNode;
         } else {
-            Node<E> tail = head.getPrev();
-            newNode.setNext(head); // New node head points to old head
-            newNode.setPrev(tail); // New node tail points to old tail
-            tail.setNext(newNode); // old tail points to new node head
-            head.setPrev(newNode); // old head points to new node tail
-            head = newNode; // new node is head
+            newNode.setNext(head); // new node points forward to old head
+            newNode.setPrev(tail); // new node points back to tail
+            tail.setNext(newNode); // tail wraps forward to new node
+            head.setPrev(newNode); // old head points back to new node
+            head = newNode;        // new node becomes head
         }
         size++;
     }
@@ -47,15 +48,16 @@ public class CDLinkedList<E> {
     public void addLast(E data) {
         Node<E> newNode = new Node<>(data);
         if (isEmpty()) {
-            newNode.setNext(newNode); // points to self because only self
+            newNode.setNext(newNode);
             newNode.setPrev(newNode);
             head = newNode;
+            tail = newNode;
         } else {
-            Node<E> tail = head.getPrev();
-            newNode.setNext(head);
-            newNode.setPrev(tail);
-            tail.setNext(newNode);
-            head.setPrev(newNode);
+            newNode.setNext(head); // new node wraps forward to head
+            newNode.setPrev(tail); // new node points back to old tail
+            tail.setNext(newNode); // old tail points forward to new node
+            head.setPrev(newNode); // head points back to new tail
+            tail = newNode;        // new node becomes tail
         }
         size++;
     }
@@ -63,29 +65,30 @@ public class CDLinkedList<E> {
     // O(1)
     public E removeFirst() {
         if (isEmpty()) throw new RuntimeException("List is empty");
-        Node<E> tail = head.getPrev();
         E removed = head.getData();
         if (size == 1) {
             head = null;
+            tail = null;
         } else {
-            head = head.getNext(); // get next head
-            head.setPrev(tail);    // next head points to tail
-            tail.setNext(head);    // tail point to new head
+            head = head.getNext(); // advance head
+            head.setPrev(tail);    // new head points back to tail
+            tail.setNext(head);    // tail wraps forward to new head
         }
         size--;
         return removed;
     }
 
+    // O(1)
     public E removeLast() {
         if (isEmpty()) throw new RuntimeException("List is empty");
-        Node<E> tail = head.getPrev();
-        Node<E> newtail = tail.getPrev();
         E removed = tail.getData();
         if (size == 1) {
             head = null;
+            tail = null;
         } else {
-            newtail.setNext(head); // new last node points to head
-            head.setPrev(newtail); // head points to tail
+            tail = tail.getPrev(); // retreat tail
+            tail.setNext(head);    // new tail wraps forward to head
+            head.setPrev(tail);    // head points back to new tail
         }
         size--;
         return removed;
@@ -123,8 +126,10 @@ public class CDLinkedList<E> {
     // O(n)
     public void clear() {
         head = null;
+        tail = null;
         size = 0;
     }
+
     // O(1)
     public int size() {
         return size;
